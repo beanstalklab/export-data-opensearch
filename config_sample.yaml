@@ -1,0 +1,76 @@
+# OpenSearch Export Tool - Sample Configuration
+# Copy this file to config.yaml and modify as needed
+
+opensearch:
+  # OpenSearch connection settings
+  host: "localhost"                # OpenSearch host
+  port: 9200                      # OpenSearch port
+  username: ""                    # Username (leave empty if no auth)
+  password: ""                    # Password (leave empty if no auth)
+  use_ssl: false                  # Use HTTPS connection
+  verify_certs: true              # Verify SSL certificates
+  ca_certs: ""                    # Path to CA certificates file
+  timeout: 60                     # Connection timeout in seconds
+
+export:
+  # Export format settings
+  output_format: "parquet"        # Output format: parquet, json, csv
+  output_directory: "./exports"   # Directory to save exported files
+  
+  # Performance settings
+  batch_size: 10000              # Number of documents per batch
+  max_workers: 4                 # Maximum number of worker threads
+  
+  # Output options
+  compress: false                # Enable compression (set to true for .gz files)
+  partition_by_date: true        # Partition files by date
+  date_field: "timestamp"        # Field to use for date filtering and partitioning
+                                 # Common options: timestamp, @timestamp, d_create, created_at, date, event_time
+                                 # For payment data: d_create, enrich_txn.d_create, msp_invoice.d_create
+
+filter:
+  # Data filtering options
+  indices: "*"                   # Indices to export (* for all, comma-separated for multiple)
+  start_date: null              # Start date (YYYY-MM-DD format)
+  end_date: null                # End date (YYYY-MM-DD format)
+  fields: null                  # Fields to export (comma-separated, null for all)
+  custom_query: null            # Custom OpenSearch query (JSON format)
+
+schedule:
+  # Scheduling options
+  enabled: false                # Enable scheduled exports
+  interval_hours: 24            # Export interval in hours
+  incremental: true             # Only export new data since last run
+  last_run: null               # Last run timestamp (auto-updated)
+
+# Example configurations for different use cases:
+
+# 1. High-performance configuration for large datasets:
+# export:
+#   output_format: "parquet"
+#   batch_size: 50000
+#   max_workers: 8
+#   compress: true
+#   partition_by_date: true
+
+# 2. Configuration for payment transaction data:
+# filter:
+#   indices: "payment-logs-*,transaction-*"
+#   fields: "transaction_id,amount,currency,timestamp,merchant_id,status"
+#   custom_query: '{"range": {"amount": {"gte": 100}}}'
+
+# 3. Incremental daily export configuration:
+# schedule:
+#   enabled: true
+#   interval_hours: 24
+#   incremental: true
+
+# 4. SSL-enabled production configuration:
+# opensearch:
+#   host: "production-cluster.example.com"
+#   port: 443
+#   username: "export_user"
+#   password: "secure_password"
+#   use_ssl: true
+#   verify_certs: true
+#   ca_certs: "/path/to/ca-certificates.crt"
